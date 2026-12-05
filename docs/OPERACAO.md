@@ -2,7 +2,11 @@
 
 ## Situação
 
-Projeto novo, local, sem deploy externo. Stack: Node 24, Next.js, React, SQLite nativo de Node. Uma instância de servidor com volume persistente; não usar disco efêmero/serverless nem múltiplas réplicas sem migrar o armazenamento. Banco não é servido pela pasta pública. Dockerfile multi-stage executa como usuário `node` e inclui healthcheck. Docker ainda deve ser validado no servidor identificado.
+A versão institucional roda em `https://gestorfacil.ia.br` na VPS do Agente Automatizador, em um projeto Docker Compose próprio (`gestorfacil`) e atrás de um túnel Cloudflare exclusivo. O serviço web escuta somente em `127.0.0.1:3180` na VPS. A configuração `INSTITUTIONAL_ONLY=true` desativa a coleta de diagnósticos e contatos na interface e na API.
+
+Stack: Node 24, Next.js, React e SQLite nativo de Node. Mantenha uma instância com volume persistente. O Dockerfile executa como usuário `node` e inclui verificação de saúde.
+
+Para atualizar na VPS, use o diretório da release em `/opt/gestorfacil/releases/` e o arquivo `.env.production` correspondente. Mantenha `NEXT_PUBLIC_SITE_URL=https://gestorfacil.ia.br`. Use `docker compose -p gestorfacil --env-file .env.production -f compose.yaml -f compose.tunnel.yaml --profile tunnel build gestorfacil-web` e depois `docker compose -p gestorfacil --env-file .env.production -f compose.yaml -f compose.tunnel.yaml --profile tunnel up -d --wait gestorfacil-web`. Esse comando atualiza apenas a aplicação. A configuração e a credencial do túnel ficam em `/opt/gestorfacil/cloudflare/`.
 
 ## Build e execução local de produção
 
