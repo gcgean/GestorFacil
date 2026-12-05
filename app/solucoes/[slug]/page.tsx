@@ -2,7 +2,6 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { solutions } from '@/config/solutions';
-import { institutionalOnly } from '@/config/publication';
 import { Photo, Process, FAQ } from '@/components/Marketing';
 
 export function generateStaticParams() {
@@ -21,8 +20,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   if (!solution) notFound();
 
   const channels = 'channels' in solution ? solution.channels : null;
-  const explainProject = institutionalOnly && channels !== null;
-  const nextStep = explainProject ? '/como-funciona' : `/diagnostico?dor=${solution.category}`;
+  const nextStep = channels ? '/diagnostico/presenca-digital' : `/diagnostico?dor=${solution.category}`;
 
   return <>
     <section className="solution-hero dark-section">
@@ -33,7 +31,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <h1>{solution.headline}</h1>
           <p>{solution.short}</p>
           <Link href={nextStep} className="button">
-            {explainProject ? 'Veja como funciona o projeto' : 'Avaliar esta oportunidade'}
+            {channels ? 'Avaliar minha presença digital' : 'Avaliar esta oportunidade'}
           </Link>
         </div>
         <div className="feature-photo">
@@ -68,7 +66,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     </section>}
     <section className="section dark-section"><div className="container"><h2>Um processo claro, em quatro etapas.</h2><Process /></div></section>
     <section className="section"><div className="container narrow"><h2>Dúvidas frequentes</h2><FAQ />
-      <Link className="button" href={nextStep}>{explainProject ? 'Entenda as etapas do projeto' : 'Começar meu diagnóstico'}</Link>
+      <Link className="button" href={nextStep}>Começar meu diagnóstico</Link>
     </div></section>
   </>;
 }

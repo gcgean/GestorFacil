@@ -7,7 +7,8 @@ export default function Page() {
 
   return <section className="section container diagnostic-entry">
     <h1>Diagnóstico empresarial</h1>
-    <p>O diagnóstico online está em preparação. Conheça nossas soluções para reduzir custos, organizar processos e melhorar a eficiência da sua operação.</p>
-    <Link href="/solucoes" className="button">Conhecer soluções</Link>
+    <p>Comece pela presença digital. Descubra se seus clientes conseguem encontrar a empresa, entender seus serviços e entrar em contato com facilidade.</p>
+    <Link href="/diagnostico/presenca-digital" className="button">Avaliar minha presença digital</Link>
+    <p className="fine">Gratuito, com resultado imediato e sem cadastro.</p>
   </section>;
 }
