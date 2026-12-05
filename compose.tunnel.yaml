@@ -1,0 +1,9 @@
+services:
+  site-tunnel:
+    image: cloudflare/cloudflared:2026.10.7
+    profiles: [tunnel]
+    command: [tunnel, --config, /etc/cloudflared/config.yml, run]
+    volumes:
+      - ${GESTORFACIL_TUNNEL_CONFIG:?}:/etc/cloudflared/config.yml:ro
+      - ${GESTORFACIL_TUNNEL_CREDENTIALS:?}:/etc/cloudflared/credentials.json:ro
+    restart: unless-stopped
