@@ -13,5 +13,6 @@ As fotografias são imagens ilustrativas do Unsplash, baixadas em WebP, sem apre
 | automacao.webp | https://images.unsplash.com/photo-1497366811353-6870744d04b2 |
 | gestao.webp | https://images.unsplash.com/photo-1454165804606-c3d57bc86b40 |
 | diagnostico.webp | https://images.unsplash.com/photo-1556761175-b413da4baf72 |
+| presenca-digital.webp | [Priscilla Du Preez, Unsplash](https://unsplash.com/photos/a-man-sitting-in-front-of-a-laptop-computer-tAnrp8P51tY) |
 
 Parâmetros de download: `?auto=format&fit=crop&w=1400&q=85&fm=webp`. Next Image fornece srcset, lazy loading nas imagens secundárias e prioridade no hero. As fotos não reproduzem exatamente todos os cenários brasileiros do briefing; substituir por ensaio próprio aprovado é uma melhoria editorial pendente. Nenhuma imagem de referência foi usada como layout estático do site. Não foi usada geração de imagens por IA.

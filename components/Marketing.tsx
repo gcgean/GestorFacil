@@ -1,11 +1,45 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import {MessageSquare,ChartNoAxesCombined,Megaphone,Workflow,ChartPie,Check,ShieldCheck,Sparkles} from 'lucide-react';
+import {MessageSquare,ChartNoAxesCombined,Megaphone,Workflow,ChartPie,Globe,Check,ShieldCheck,Sparkles} from 'lucide-react';
 import {solutions} from '@/config/solutions';
 import {pricing,faq,steps} from '@/config/site';
-export const icons=[MessageSquare,ChartNoAxesCombined,Megaphone,Workflow,ChartPie];
-export function Photo({name,alt,priority=false}:{name:string;alt:string;priority?:boolean}){return <Image src={`/images/${name}.webp`} alt={alt} fill sizes="(max-width: 768px) 100vw, 50vw" priority={priority} className="photo"/>;}
-export function Solutions(){return <div className="solution-grid">{solutions.map((s,i)=>{const Icon=icons[i];return <article className="solution-card" key={s.id}><Link href={`/solucoes/${s.id}`} tabIndex={-1} aria-hidden="true"><div className="solution-photo"><Photo name={s.image} alt=""/></div></Link><div className="solution-body"><span className="icon-box"><Icon size={24}/></span><h3><Link href={`/solucoes/${s.id}`}>{s.name}</Link></h3><p>{s.short}</p><Link className="text-link" href={`/solucoes/${s.id}`}>Conheça a solução</Link></div></article>;})}</div>;}
+export const solutionIcons = {
+  service: MessageSquare,
+  sales: ChartNoAxesCombined,
+  marketing: Megaphone,
+  processes: Workflow,
+  management: ChartPie,
+  presence: Globe,
+};
+
+export function Photo({name, alt, priority = false, sizes = '(max-width: 768px) 100vw, 50vw'}: {
+  name: string;
+  alt: string;
+  priority?: boolean;
+  sizes?: string;
+}) {
+  return <Image src={`/images/${name}.webp`} alt={alt} fill sizes={sizes} priority={priority} className="photo" />;
+}
+
+export function Solutions() {
+  return <div className="solution-grid">{solutions.map(solution => {
+    const Icon = solutionIcons[solution.category];
+    const href = `/solucoes/${solution.id}`;
+    return <article className="solution-card" key={solution.id}>
+      <Link href={href} tabIndex={-1} aria-hidden="true">
+        <div className="solution-photo">
+          <Photo name={solution.image} alt="" sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 950px) 50vw, (max-width: 1360px) 33vw, 415px" />
+        </div>
+      </Link>
+      <div className="solution-body">
+        <span className="icon-box" aria-hidden="true"><Icon size={24} /></span>
+        <h3><Link href={href}>{solution.name}</Link></h3>
+        <p>{solution.short}</p>
+        <Link className="text-link" href={href} aria-label={`Conheça a solução de ${solution.name}`}>Conheça a solução</Link>
+      </div>
+    </article>;
+  })}</div>;
+}
 export function Process(){return <div className="process-grid">{steps.map(([title,copy],i)=><article key={title}><span className="step-number">0{i+1}</span><h3>{title}</h3><p>{copy}</p></article>)}</div>;}
 export function Pricing(){return <><div className="pricing-grid">{pricing.plans.map((p,i)=><article className={`pricing-card ${i===1?'featured':''}`} key={p.name}>{i===1&&<span className="plan-badge">Para conectar sua operação</span>}<h3>{p.name}</h3><p>{p.description}</p><div className="price">{pricing.show?<>{i===2&&<small>A partir de </small>}{p.monthly.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}<small>/mês</small></>:'Sob consulta'}</div><p className="fine">{pricing.show?`Implantação ${i===2?'a partir de ':''}${p.setup.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}`:'Implantação + mensalidade conforme o escopo'}</p><ul className="check-list">{p.features.map(f=><li key={f}><Check size={17}/>{f}</li>)}</ul><Link href="/diagnostico" className={i===1?'button':'button button-outline'}>Avaliar minha empresa</Link></article>)}</div><p className="fine pricing-note">Escopo, limites de uso, integrações e suporte definidos em proposta. Investimento em anúncios, gestão de campanhas e projetos especiais são orçados à parte.</p></>;}
 export function FAQ(){return <div className="faq">{faq.map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div>;}
