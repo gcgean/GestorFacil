@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.env*
+!.env.example
+data/
+*.tsbuildinfo
+test-results/
+next-env.d.ts
+/gestorfacil.zip
+/GestorFacil_Projeto_Site.zip

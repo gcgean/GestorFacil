@@ -1,0 +1,3 @@
+import {Solutions,FinalCTA} from '@/components/Marketing';
+export const metadata={title:'Soluções para sua empresa',description:'Conheça soluções de atendimento, vendas, marketing, automação e gestão.',alternates:{canonical:'/solucoes'}};
+export default function Page(){return <><section className="page-heading container"><span className="eyebrow">NOSSO PONTO DE PARTIDA É O SEU DESAFIO</span><h1>Soluções práticas.<br/><em>Possibilidades conectadas.</em></h1><p>Da primeira mensagem aos indicadores de gestão, encontramos onde a tecnologia pode apoiar sua operação.</p></section><section className="section surface"><div className="container"><Solutions/></div></section><FinalCTA/></>;}

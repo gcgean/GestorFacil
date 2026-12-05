@@ -1,0 +1,3 @@
+import {Pricing,FinalCTA} from '@/components/Marketing';
+export const metadata={title:'Planos e investimento',description:'Implantação e mensalidade conforme as necessidades da sua empresa.',alternates:{canonical:'/planos'}};
+export default function Page(){return <><section className="page-heading container"><span className="eyebrow">INVESTIMENTO COM ESCOPO CLARO</span><h1>Comece pelo que<br/><em>faz sentido agora.</em></h1><p>A solução deve acompanhar a realidade da sua operação. Faça o diagnóstico para avaliar o próximo passo.</p></section><section className="section surface"><div className="container"><Pricing/></div></section><FinalCTA/></>;}

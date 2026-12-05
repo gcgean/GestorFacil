@@ -1,0 +1,22 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {profile,branches,intent,painOptions,categoryFor,cleanAnswers,validateAnswers,type Answers} from '../config/questionnaire';
+import {analyze} from '../lib/diagnostic-engine';
+import {score} from '../lib/lead-scoring';
+import {contactSchema} from '../lib/validation';
+import {complete,hash,type Session} from '../lib/server';
+import {db} from '../lib/db';
+process.env.DATABASE_PATH=join(mkdtempSync(join(tmpdir(),'gf-test-')),'test.sqlite');
+function fixture(pain:string){const a:Answers={pain_areas:[pain],primary_pain:pain,city:'Fortaleza – CE'};for(const q of [...profile,...branches[categoryFor(pain)],...intent]){if(q.options)a[q.id]=q.options[0];}return cleanAnswers(a);}
+for(const pain of painOptions)test(`ramificação completa: ${pain}`,()=>{const a=fixture(pain);assert.deepEqual(validateAnswers(a),[]);const result=analyze(a);assert.equal(result.status,'rule_based');assert.equal(result.primaryPain.category,categoryFor(pain));assert.equal(result.opportunities.length,3);assert.ok(!('score' in result));});
+test('trocar a dor remove respostas da ramificação anterior',()=>{const a=cleanAnswers({...fixture(painOptions[0]),pain_areas:[painOptions[1]],primary_pain:painOptions[1]});assert.equal(a.response_time,undefined);assert.ok(validateAnswers(a).length>0);});
+test('marketing sem anúncios não recebe perguntas sobre investimento atual',()=>{const a=cleanAnswers({...fixture(painOptions[2]),ads_status:'Ainda não, quero começar',marketing_barrier:'Orçamento'});assert.equal(a.ad_spend_band,undefined);assert.equal(a.attribution,undefined);assert.equal(a.lead_tracking,undefined);assert.deepEqual(validateAnswers(a),[]);});
+test('resposta ou prioridade inválida não passa na validação',()=>{assert.ok(validateAnswers({...fixture(painOptions[0]),response_time:'arbitrário'}).length);assert.ok(validateAnswers({...fixture(painOptions[0]),primary_pain:'Outro'}).length);});
+test('perfil parcial pode ser salvo antes da seleção de desafios',()=>{assert.deepEqual(validateAnswers(cleanAnswers({sector:'Serviços',city:'Fortaleza',staff_size:'2–5'}),false),[]);});
+test('segunda área é opcional e remove respostas ao desativar',()=>{const a={...fixture(painOptions[0]),pain_areas:[painOptions[0],painOptions[1]],secondary_area:painOptions[1],crm_usage:'CRM'};assert.equal(cleanAnswers(a).crm_usage,'CRM');assert.equal(cleanAnswers({...a,secondary_area:''}).crm_usage,undefined);assert.ok(validateAnswers(a).length>0);});
+test('resultado não exige contato nem consentimento promocional',()=>{assert.ok(contactSchema.safeParse({name:'Teste',company:'Empresa teste'}).success);assert.ok(!contactSchema.safeParse({name:'Teste',company:'Empresa teste',requestFollowUp:true}).success);assert.ok(!contactSchema.safeParse({name:'Teste',company:'Empresa teste',email:'inválido'}).success);});
+test('dados insuficientes exigem revisão humana, sem inferir capacidade financeira',()=>{const s=score({urgency:'Agora',investment_intent:'Ainda não sei'});assert.equal(s.classification,'Revisão humana');assert.equal(s.coverage,.2);assert.equal(s.components.find(c=>c.name==='Investimento')?.value,null);});
+test('conclusão é idempotente, persistente e não expõe contato no resultado',()=>{const s:Session={id:'test-session',secret_hash:hash('secret'),answers:'{}',source:'{}',created_at:Date.now(),expires_at:Date.now()+100000,result_token:null,result:null,completed_at:null};db().prepare('INSERT INTO sessions(id,secret_hash,source,created_at,expires_at) VALUES(?,?,?,?,?)').run(s.id,s.secret_hash,s.source,s.created_at,s.expires_at);const c=contactSchema.parse({name:'Pessoa teste',company:'Empresa teste',email:'teste@example.com'});const first=complete(s,fixture(painOptions[0]),c);assert.equal(complete(s,fixture(painOptions[0]),c),first);const count=db().prepare('SELECT count(*) n FROM diagnostics').get() as {n:number};assert.equal(count.n,1);const row=db().prepare('SELECT result FROM sessions WHERE id=?').get(s.id) as {result:string};assert.ok(!row.result.includes(c.email));assert.ok(!row.result.includes('Pessoa teste'));assert.ok(!row.result.includes('coverage'));assert.equal((db().prepare('SELECT count(*) n FROM jobs').get() as {n:number}).n,1);});

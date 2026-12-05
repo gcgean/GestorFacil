@@ -1,0 +1,4 @@
+import Link from 'next/link';
+import {Brand} from './Brand';
+import {solutions} from '@/config/solutions';
+export function Footer(){return <footer className="footer"><div className="container footer-grid"><div><Brand/><p>Inteligência artificial aplicada aos desafios reais do seu negócio.</p><p>Fortaleza – CE · Atendimento a outras regiões sob avaliação.</p></div><div><h3>Soluções</h3>{solutions.map(s=><Link key={s.id} href={`/solucoes/${s.id}`}>{s.name}</Link>)}</div><div><h3>Gestor Fácil</h3><Link href="/como-funciona">Como funciona</Link><Link href="/sobre">Sobre nós</Link><Link href="/contato">Fale conosco</Link><Link href="/diagnostico">Diagnóstico gratuito</Link></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Gestor Fácil. Todos os direitos reservados.</span><Link href="/politica-de-privacidade">Privacidade</Link><Link href="/termos-de-uso">Termos de uso</Link></div></footer>;}

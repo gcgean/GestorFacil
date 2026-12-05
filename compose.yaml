@@ -1,0 +1,21 @@
+services:
+  gestorfacil-web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3180}
+        NEXT_PUBLIC_SHOW_PUBLIC_PRICES: ${NEXT_PUBLIC_SHOW_PUBLIC_PRICES:-false}
+        NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-}
+        NEXT_PUBLIC_BOOKING_URL: ${NEXT_PUBLIC_BOOKING_URL:-}
+        PRODUCTION_READY: ${PRODUCTION_READY:-false}
+        PRIVACY_CONTROLLER: ${PRIVACY_CONTROLLER:-}
+        PRIVACY_EMAIL: ${PRIVACY_EMAIL:-}
+        RETENTION_DAYS: ${RETENTION_DAYS:-90}
+    env_file: .env.production
+    ports:
+      - "127.0.0.1:3180:3000"
+    volumes:
+      - gestorfacil-data:/app/data
+    restart: unless-stopped
+volumes:
+  gestorfacil-data:
