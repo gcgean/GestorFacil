@@ -1,0 +1,8 @@
+gestorfacil.com.br {
+	encode zstd gzip
+	reverse_proxy gestorfacil-web:3000
+}
+
+www.gestorfacil.com.br {
+	redir https://gestorfacil.com.br{uri} permanent
+}
